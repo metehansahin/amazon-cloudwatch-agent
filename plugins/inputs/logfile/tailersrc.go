@@ -183,6 +183,12 @@ func (ts *tailerSrc) Stop() {
 			close(ts.buffer)
 		}
 	})
+	ts.startTailerOnce.Do(func() {
+		ts.tailer.Halt()
+		for _, clf := range ts.cleanUpFns {
+			clf()
+		}
+	})
 }
 
 func (ts *tailerSrc) AddCleanUpFn(f func()) {
